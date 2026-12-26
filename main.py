@@ -1,12 +1,9 @@
-"""A houseplant's excuse, in one sentence.
+#!/usr/bin/env python3
+"""Houseplant excuse, one sentence.
 
-Joke logic: the plant pleads its case like a wronged defendant. The owner
-outsourced care to an automatic timer, which flooded the pot every noon,
-so the plant died of overwatering rather than neglect by thirst. The punch
-line is wounded dignity: a houseplant calmly pointing out that it never
-claimed to be a rice paddy, a plant that actually lives standing in water.
-The excuse blames the owner's holiday arrangement, stays in the plant's
-petty voice, and lands in a single clean sentence.
+The joke turns on misplaced blame: the owner automated watering with a
+timer, the timer flooded the plant daily, and the plant's defence is that
+it never claimed to be a rice paddy, a plant that actually wants flooding.
 """
 
 ENTRY = (
@@ -15,24 +12,28 @@ ENTRY = (
 )
 
 
-def self_check(text: str) -> None:
-    assert "\n" not in text, "entry must be a single line"
-    assert 1 <= len(text) <= 200, "entry must be 1 to 200 characters"
-    assert text.strip(), "entry must not be only whitespace"
-    lowered = text.lower()
-    for cue in ("timer", "flooded", "rice paddy"):
-        assert cue in lowered, f"missing cue: {cue}"
-    assert text.endswith("."), "entry should end as one sentence"
+def self_check():
+    assert 1 <= len(ENTRY) <= 200, len(ENTRY)
+    assert ENTRY.endswith(".")
+    assert ENTRY.count(".") == 1, "entry must be one sentence"
+    assert "rice paddy" in ENTRY
+    assert "\n" not in ENTRY
 
 
-def main() -> None:
-    self_check(ENTRY)
-    try:
-        with open("/output/entry.txt", "w", encoding="utf-8") as handle:
-            handle.write(ENTRY + "\n")
-    except OSError:
-        with open("./entry.txt", "w", encoding="utf-8") as handle:
-            handle.write(ENTRY + "\n")
+def write_entry():
+    for path in ("/output/entry.txt", "./entry.txt"):
+        try:
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(ENTRY + "\n")
+            return path
+        except OSError:
+            continue
+    raise OSError("could not write entry.txt to /output or the current directory")
+
+
+def main():
+    self_check()
+    write_entry()
 
 
 if __name__ == "__main__":
